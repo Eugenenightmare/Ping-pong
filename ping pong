@@ -53,7 +53,7 @@ score_text = canvas.create_text(
 def update_score():
     canvas.itemconfig(score_text,text=f'{score_p1} : {score_p2}')
 
-P1_SPEED = 18
+P1_SPEED = 20
 
 def p1_up(event):
     global p1_y
@@ -76,7 +76,7 @@ def p1_down(event):
 root.bind('<w>',p1_up)
 root.bind('<s>',p1_down)
 
-AI_SPEED = 3
+AI_SPEED = 5
 
 def move_ai():
     global p2_y
@@ -92,6 +92,21 @@ def move_ai():
                   W - PAD_OFF - PAD_W, p2_y - PAD_H//2,
                   W - PAD_OFF,  p2_y+PAD_H//2)
     
+def ball_hits_p1():
+    return(
+        ball_x - BALL_R <= PAD_OFF + PAD_W and
+        ball_x - BALL_R >= PAD_OFF and
+        p1_y - PAD_H//2 <= ball_y <= p1_y + PAD_H//2
+    )
+
+    
+def ball_hits_p2():
+    p2_left = W - PAD_OFF - PAD_W
+    return(
+        ball_x + BALL_R >= p2_left and
+        ball_x + BALL_R <= W - PAD_OFF and
+        p2_y - PAD_H//2 <= ball_y <= p2_y + PAD_H//2
+    )
 def reset_ball():
     global ball_x, ball_y, ball_dx,ball_dy
     ball_x = W // 2
@@ -99,15 +114,16 @@ def reset_ball():
     ball_dx = random.choice([-4,4])
     ball_dy = random.choice([-3,3])
 
-    canvas.coords(ball,
-                  ball_x - BALL_R, ball_y - BALL_R,
-                  ball_x + BALL_R, ball_y + BALL_R)
+    PAD_W = 12
+    PAD_H = 70
+    PAD_OFF = 20
+
     
 game_over = False
 
 def game_loop():
     global ball_x,ball_y,ball_dx,ball_dy
-    global score_p1,score_p2,game_over
+    global score_p1,score_p2, game_over
 
     if game_over:
         return
@@ -165,7 +181,26 @@ def restart(event):
     p1_y = p2_y = H//2
     game_over = False
     update_score()
-    canvas.delete('all')
+    #canvas.delete('all')
+    p1_y = H//2
+    p2_y=H//2
+    for y in range(0,H,20):
+        canvas.create_rectangle(W//2 - 2,y,W//2+2,y +10,fill='grey30',outline='')
+    canvas.coords(p1,
+                  PAD_OFF,  p1_y - PAD_H//2,
+                  PAD_OFF + PAD_W, p1_y + PAD_H//2)
+    canvas.coords(p2,
+                  W - PAD_OFF - PAD_W, p2_y - PAD_H//2,
+                  W - PAD_OFF,  p2_y+PAD_H//2)
+    score_p1 = 0 
+    score_p2 = 0 
 
+
+    score_text = canvas.create_text(
+    W//2,24,
+    text='0 : 0',
+    font=('Arial', 22 , 'bold'),fill='white')
+
+root.bind('<r>',restart)
 game_loop()
 root.mainloop()
